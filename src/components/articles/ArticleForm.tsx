@@ -964,6 +964,21 @@ export default function ArticleForm({ articleId, ideaId, seedSiteId }: Props) {
     return (sentences ? sentences.slice(0, 2).join(' ') : text.slice(0, 240)).trim()
   }, [content])
 
+  // First paragraph as plain text, for the image generator to draw on.
+  const firstParagraph = useMemo(() => {
+    if (!content) return ''
+    const para = content.match(/<p[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? content
+    const text = para
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/"/g, "'")
+      .replace(/\s+/g, ' ')
+      .trim()
+    if (text.length <= 400) return text
+    const cut = text.slice(0, 400)
+    return cut.slice(0, cut.lastIndexOf(' ') > 200 ? cut.lastIndexOf(' ') : 400).trim() + '…'
+  }, [content])
+
   // The three things an article needs before it is worth publishing. Shown as
   // ticks at the top of the page so "did I do the SEO?" is answered at a
   // glance instead of by scrolling down to check.
@@ -1615,6 +1630,7 @@ export default function ArticleForm({ articleId, ideaId, seedSiteId }: Props) {
               the user has not saved yet. The cost row is claimed on save. */}
           <ImageGenerator
             articleTitle={title}
+            articleIntro={firstParagraph}
             siteId={siteId}
             siteName={selectedSite?.name}
             initialImageUrl={featuredImageUrl}

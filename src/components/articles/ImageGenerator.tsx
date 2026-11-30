@@ -75,6 +75,9 @@ interface Props {
    *  server records the cost against whichever the caller passes. */
   seoPageId?: string
   articleTitle?: string
+  /** Plain text of the article's first paragraph. Added to the default prompt
+   *  as loose reference so the image can pick up the subject and mood. */
+  articleIntro?: string
   /** Site the article belongs to. Pipes to /api/generate-image so the site's
    *  image guidance and reference-image descriptions are prepended to every
    *  prompt (see /sites → image-guidance button). */
@@ -136,6 +139,7 @@ export default function ImageGenerator({
   articleId,
   seoPageId,
   articleTitle = '',
+  articleIntro = '',
   siteId,
   siteName,
   defaultPrompt = '',
@@ -327,8 +331,18 @@ export default function ImageGenerator({
   }
 
   async function generate(customPrompt?: string) {
-    const base = customPrompt || prompt
+    let base = customPrompt || prompt
     if (!base.trim()) { toast.error('Enter an image prompt'); return }
+    // The untouched default prompt only names the title. Give the model the
+    // article's opening paragraph too, so the picture can draw on what the
+    // piece actually says. A prompt the user wrote or edited is left alone.
+    if (
+      articleIntro &&
+      base.startsWith('Professional blog featured image for:') &&
+      !base.includes('Article opening for reference')
+    ) {
+      base += `. Article opening for reference (use it only for subject, setting and mood; do not write any of its words in the image): "${articleIntro}"`
+    }
     const finalPrompt = buildPrompt(base)
     setGenerating(true)
     try {
