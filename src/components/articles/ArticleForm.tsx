@@ -1088,6 +1088,17 @@ export default function ArticleForm({ articleId, ideaId, seedSiteId }: Props) {
             One responsive layout instead of a mobile/desktop bifurcation —
             everything wraps to additional rows when the width runs out. */}
         <div className="flex flex-wrap items-center gap-2">
+          {/* Which client this is: plain large text, first in the bar, so it
+              reads at a glance on desktop. The small Site pill below is what
+              changes it. */}
+          {selectedSite && (
+            <span
+              title={selectedSite.name}
+              className="hidden md:block max-w-[22rem] truncate text-2xl font-bold leading-tight text-gray-900 dark:text-white pr-4 mr-1 border-r border-gray-200 dark:border-gray-700"
+            >
+              {selectedSite.name}
+            </span>
+          )}
           {steps.map((step) => (
             <div
               key={step.key}
