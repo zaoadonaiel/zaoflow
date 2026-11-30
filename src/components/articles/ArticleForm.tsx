@@ -1361,6 +1361,9 @@ export default function ArticleForm({ articleId, ideaId, seedSiteId }: Props) {
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-2">
               <Zap className="w-4 h-4 text-brand-500" />
               Generate Article
+              {contentWords > 0 && (
+                <span className="text-[#39ff14]">{contentWords.toLocaleString()} words</span>
+              )}
             </h3>
             <div className="mb-3">
               <label
